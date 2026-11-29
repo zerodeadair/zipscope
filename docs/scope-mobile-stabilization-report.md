@@ -90,3 +90,10 @@ Resize testing found and repaired closed-menu overflow and a stale chart tooltip
 Final assets: JavaScript **864.01 kB**, gzip **246.57 kB**; CSS **147.35 kB**, gzip **27.48 kB**. The large existing bundle warning remains visible. No field Core Web Vitals result is invented. Build uses the explicit TypeScript Vite configuration and emits no-store release identity metadata.
 
 Machine-readable final evidence is saved in `docs/mobile-validation.json`. Source changes are on `codex/scope-mobile-stabilization-2026-11-29`, with the backup branch/recovery tag above pushed. Commit and preview references are appended after publishing. The required preview smoke gate is subject to owner-account Vercel access; public production URLs alone do not prove this update is deployed. Production is not promoted without passing that gate.
+
+Implementation commit: `ae62eb19ce41a1bdd04470d66a0825a3b3a08a07`; [draft PR #1](https://github.com/zerodeadair/zipscope/pull/1). Both Git-triggered preview projects built successfully: `zipscope` (GitHub deployment `8152855982`, dashboard `HGHdgtQgy1xXwqdSnk1d3cw1JL8x`) and `zipscope-sports-intel` (`8152861484`, dashboard `Hcz4wbtNs5BUF3WyXfK62zJF2yAg`).
+
+- [ZipScope preview](https://zipscope-git-codex-scope-mobile-st-f0897e-zerodeadairs-projects.vercel.app/)
+- [ZipScope sports-intel preview](https://zipscope-sports-intel-git-codex-sc-8ccc09-zerodeadairs-projects.vercel.app/)
+
+Both `/release.json` requests returned 302 redirects to Vercel sign-in. Owner-authenticated preview smoke testing and production promotion remain **blocked**, not passed. The connected Vercel account lacks the owner's project/team access, and CLI sign-in has not completed. Protection was retained and no manual deployment substituted for the Git integration. Main remains at the recovery commit. Documentation-only follow-up commits do not alter the above tested implementation.
