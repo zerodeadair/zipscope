@@ -13,7 +13,7 @@ export default function SimilarAreasBeta({ profile }: { profile: DemographicProf
           <span className="beta-chip"><Sparkles size={14} /> Similar Areas Beta</span>
           <h2>Comparable ZIP intelligence</h2>
         </div>
-        <p>Experimental matching uses sourced ZIP demographics plus transparent local scoring. Match scores are directional, not official rankings.</p>
+        <p>This experimental preview compares your sourced profile with a static, illustrative reference set. Suggested ZIP statistics have not been fetched or verified; match scores are not official rankings. Direct comparison is not connected yet. Search a suggested ZIP to inspect its sourced profile.</p>
       </div>
 
       <div className="similar-area-list">
@@ -32,9 +32,9 @@ export default function SimilarAreasBeta({ profile }: { profile: DemographicProf
               </div>
               <small><BadgeInfo size={14} /> Key difference: {area.difference}</small>
             </div>
-            <button className="compare-button" type="button" aria-label={`Compare ${profile.zip} with ${area.zip}`}>
+            <button className="compare-button" type="button" disabled aria-label={`Comparison with ${area.zip} unavailable`}>
               <ArrowRightLeft size={16} />
-              Compare
+              Not connected
             </button>
           </article>
         ))}

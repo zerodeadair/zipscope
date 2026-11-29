@@ -40,6 +40,7 @@ export default function SportsDashboard({ events, odds }: { events: SportsEvent[
         <label>Date range<select value={days} onChange={(event) => setDays(event.target.value)}><option value="14">Next 14 days</option><option value="30">Next 30 days</option><option value="120">Next 120 days</option><option value="240">Next 240 days</option></select></label>
         <label>Team<input value={team} onChange={(event) => setTeam(event.target.value)} placeholder="Filter team" /></label>
       </div>
+      {!filteredEvents.length && <p className="source-note" role="status">No demonstration events match these filters and the selected upcoming date range. The sample schedule keeps its original event dates; it is not a live schedule. Try another league, team, or date range.</p>}
       <div className="event-grid">
         {filteredEvents.map((event) => (
           <article className="event-card" key={event.id}>
@@ -51,6 +52,7 @@ export default function SportsDashboard({ events, odds }: { events: SportsEvent[
         ))}
       </div>
       <SportsContextPanel events={filteredEvents} odds={filteredOdds} />
+      {!filteredOdds.length && <p className="source-note" role="status">No demonstration odds match the visible events and market filter. No current betting prices are supplied.</p>}
       <OddsTable events={filteredEvents} odds={filteredOdds} showDemoNote={false} />
       <div className="responsible-note">Demo odds are shown for informational analysis only. ZipScope does not provide betting advice.</div>
     </section>

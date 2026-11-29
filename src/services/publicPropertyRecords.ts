@@ -54,7 +54,7 @@ export async function fetchPublicPropertyRecords(zip: string, medianHomeValue: n
   const params = new URLSearchParams({ zip });
   if (medianHomeValue !== null) params.set("medianHomeValue", String(medianHomeValue));
 
-  const response = await fetch(`/api/real-estate-records?${params.toString()}`);
+  const response = await fetch(`/api/real-estate-records?${params.toString()}`, {signal:AbortSignal.timeout(15_000)});
   if (!response.ok) throw new Error("Unable to fetch public property records.");
   return response.json();
 }

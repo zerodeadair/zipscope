@@ -5,6 +5,7 @@ import { DemographicProfile } from "../providers/demographicsProvider";
 import { formatNumber, formatOptionalCurrency, formatOptionalNumber, formatOptionalPercent, formatSourceDate } from "../utils/formatters";
 import StatCard from "./StatCard";
 import DemographicCharts from "./DemographicCharts";
+import { readText, writeStored } from "../utils/browserStorage";
 
 export type DemographicTile = {
   id: string;
@@ -40,10 +41,10 @@ export const recommendedTileIds = ["home-value", "owner-occupied", "population",
 
 export default function DemographicsDashboard({ onPinChange, pinnedTileIds: controlledPinnedTileIds, profile, compact = false }: Props) {
   const tiles = useMemo(() => buildDemographicTiles(profile), [profile]);
-  const [activeGroup, setActiveGroup] = useState(() => localStorage.getItem(additionalGroupStorageKey) ?? "All");
-  const [tileQuery, setTileQuery] = useState(() => localStorage.getItem(additionalQueryStorageKey) ?? "");
-  const [compactView, setCompactView] = useState(() => localStorage.getItem(additionalCompactStorageKey) === "true");
-  const [additionalOpen, setAdditionalOpen] = useState(() => localStorage.getItem(additionalOpenStorageKey) === "true");
+  const [activeGroup, setActiveGroup] = useState(() => { const saved = readText(additionalGroupStorageKey); return saved && priorityGroups.includes(saved) ? saved : "All"; });
+  const [tileQuery, setTileQuery] = useState(() => readText(additionalQueryStorageKey) ?? "");
+  const [compactView, setCompactView] = useState(() => readText(additionalCompactStorageKey) === "true");
+  const [additionalOpen, setAdditionalOpen] = useState(() => readText(additionalOpenStorageKey) === "true");
   const [localPinnedTileIds, setLocalPinnedTileIds] = useState<string[]>(["home-value", "owner-occupied", "population", "median-income", "home-income"]);
   const pinnedTileIds = controlledPinnedTileIds ?? localPinnedTileIds;
   const rankedTiles = useMemo(() => rankDemographicTiles(tiles, pinnedTileIds), [pinnedTileIds, tiles]);
@@ -73,19 +74,19 @@ export default function DemographicsDashboard({ onPinChange, pinnedTileIds: cont
   }, [additionalTiles]);
 
   useEffect(() => {
-    localStorage.setItem(additionalOpenStorageKey, String(additionalOpen));
+    writeStored(additionalOpenStorageKey, String(additionalOpen));
   }, [additionalOpen]);
 
   useEffect(() => {
-    localStorage.setItem(additionalGroupStorageKey, activeGroup);
+    writeStored(additionalGroupStorageKey, activeGroup);
   }, [activeGroup]);
 
   useEffect(() => {
-    localStorage.setItem(additionalQueryStorageKey, tileQuery);
+    writeStored(additionalQueryStorageKey, tileQuery);
   }, [tileQuery]);
 
   useEffect(() => {
-    localStorage.setItem(additionalCompactStorageKey, String(compactView));
+    writeStored(additionalCompactStorageKey, String(compactView));
   }, [compactView]);
 
   function handleTileClick(tileId: string) {
@@ -131,7 +132,7 @@ export default function DemographicsDashboard({ onPinChange, pinnedTileIds: cont
           <span className="mono-label">Profile anchor</span>
           <h3>{profile.place?.county ?? profile.name}</h3>
           <p>{formatGeographicSummary(profile)}</p>
-          <details className="source-disclosure">
+          <details className="source-disclosure" id="sources">
             <summary>Source links</summary>
             <div className="source-links">
               {profile.sourceLinks.map((link) => <a key={link.href} href={link.href} target="_blank" rel="noreferrer">{link.label}</a>)}
@@ -295,7 +296,7 @@ function IntelligenceQuestionStrip({ questions }: { questions: IntelligenceQuest
             </div>
             <strong>{question.answer}</strong>
             <p>{question.detail}</p>
-            <div className="zip-question-meter" aria-label={`${question.answer} score ${question.score}`}>
+            <div className="zip-question-meter" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={question.score} aria-label={`${question.answer} score ${question.score}`}>
               <i style={{ width: `${question.score}%` }} />
             </div>
           </article>

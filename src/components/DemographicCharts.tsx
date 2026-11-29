@@ -39,22 +39,22 @@ export default function DemographicCharts({ profile }: { profile: DemographicPro
         <h2>Census ACS 5-year estimates for ZIP {profile.zip} · {profile.sourceYear}</h2>
       </div>
       <div className="chart-grid">
-        <ChartFrame title="Education Rates">
+        <ChartFrame title="Education Rates" data={educationData} formatValue={share}>
           <BarViz data={educationData} formatValue={share} formatTick={(value) => `${value}%`} />
         </ChartFrame>
-        <ChartFrame title="Economic Indicators">
+        <ChartFrame title="Economic Indicators" data={economicsData} formatValue={formatCurrency}>
           <BarViz data={economicsData} formatValue={formatCurrency} formatTick={(value) => `$${compactCount.format(value)}`} />
         </ChartFrame>
-        <ChartFrame title="Population and Housing">
+        <ChartFrame title="Population and Housing" data={profileData}>
           <BarViz data={profileData} formatTick={(value) => compactCount.format(value)} />
         </ChartFrame>
-        <ChartFrame title="Male / Female Composition">
+        <ChartFrame title="Male / Female Composition" data={sexData}>
           <DonutViz data={sexData} />
         </ChartFrame>
-        <ChartFrame title="Reported race and ethnicity shares">
+        <ChartFrame title="Reported race and ethnicity shares" data={profile.raceEthnicity} formatValue={share}>
           <BarViz data={profile.raceEthnicity} formatValue={share} formatTick={(value) => `${value}%`} horizontal />
         </ChartFrame>
-        <ChartFrame title="Poverty Indicator">
+        <ChartFrame title="Poverty Indicator" data={povertyData} formatValue={share}>
           <DonutViz data={povertyData} formatValue={share} />
         </ChartFrame>
       </div>
@@ -62,11 +62,12 @@ export default function DemographicCharts({ profile }: { profile: DemographicPro
   );
 }
 
-function ChartFrame({ title, children }: { title: string; children: ReactNode }) {
+function ChartFrame({ title, children, data, formatValue = formatNumber }: { title: string; children: ReactNode; data: ChartDatum[]; formatValue?: (value: number) => string }) {
   return (
     <article className="chart-card">
       <h3>{title}</h3>
       <div className="chart-box">{children}</div>
+      <details className="chart-values"><summary>View chart data: {title}</summary><dl>{data.map(item=><div key={item.label}><dt>{item.label}</dt><dd>{formatValue(item.value)}</dd></div>)}</dl>{!data.length && <p>Field unavailable from Census response.</p>}</details>
     </article>
   );
 }
@@ -93,9 +94,9 @@ function BarViz({ data, formatValue = formatNumber, formatTick = formatNumber, h
         ) : (
           <YAxis tickFormatter={formatTick} width={48} tick={tick} axisLine={false} tickLine={false} />
         )}
-        <Tooltip formatter={(value) => [formatValue(Number(value)), "ACS estimate"]} contentStyle={tooltipStyle} />
+        <Tooltip position={{x:0,y:0}} wrapperStyle={{maxWidth:'100%',whiteSpace:'normal'}} formatter={(value) => [formatValue(Number(value)), "ACS estimate"]} contentStyle={tooltipStyle} />
         <Bar dataKey="value" radius={[4, 4, 0, 0]}>
-          {data.map((_, index) => <Cell key={index} fill={colors[index % colors.length]} />)}
+          {data.map((item, index) => <Cell key={index} role="img" fill={colors[index % colors.length]} aria-label={`${item.label}: ${formatValue(item.value)}`} />)}
         </Bar>
       </BarChart>
     </ResponsiveContainer>
@@ -109,9 +110,9 @@ function DonutViz({ data, formatValue = formatNumber }: { data: ChartDatum[]; fo
     <ResponsiveContainer width="100%" height="100%">
       <PieChart>
         <Pie data={data} dataKey="value" nameKey="label" innerRadius={46} outerRadius={78} paddingAngle={2}>
-          {data.map((_, index) => <Cell key={index} fill={colors[index % colors.length]} />)}
+          {data.map((item, index) => <Cell key={index} role="img" fill={colors[index % colors.length]} aria-label={`${item.label}: ${formatValue(item.value)}`} />)}
         </Pie>
-        <Tooltip formatter={(value, name) => [formatValue(Number(value)), name]} contentStyle={tooltipStyle} />
+        <Tooltip position={{x:0,y:0}} wrapperStyle={{maxWidth:'100%',whiteSpace:'normal'}} formatter={(value, name) => [formatValue(Number(value)), name]} contentStyle={tooltipStyle} />
       </PieChart>
     </ResponsiveContainer>
   );

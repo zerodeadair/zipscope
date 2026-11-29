@@ -9,7 +9,7 @@ import { buildPremiumSignals, buildSimilarAreas, buildSourceConfidence, buildTop
 type Props = {
   compact?: boolean;
   isExportingImage?: boolean;
-  onCopySummary?: () => void;
+  onCopySummary?: () => Promise<boolean> | boolean;
   onExportImage?: () => void;
   onPinRecommended?: () => void;
   onPrintReport?: () => void;
@@ -30,6 +30,7 @@ export default function InsightPanel({ compact = false, isExportingImage = false
   const widgetView = compact ? "modern" : "classic";
   const [selectedQuestion, setSelectedQuestion] = useState("Why does this ZIP matter?");
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState("");
   const aiSummary = useMemo(() => buildAiSummary(profile, score, topInsights), [profile, score, topInsights]);
   const futureWidgets = useMemo(() => build2040IntelWidgets(profile, score), [profile, score]);
   const questionAnswer = answerSidebarQuestion(selectedQuestion, profile, score);
@@ -50,16 +51,20 @@ export default function InsightPanel({ compact = false, isExportingImage = false
     });
   }
 
-  function copySummary() {
+  async function copySummary() {
     const text = `${profile.displayName}: ${aiSummary.oneSentence} Market score ${score}. Source: ${profile.sourceName}.`;
-    void navigator.clipboard?.writeText(text);
-    onCopySummary?.();
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1400);
+    setCopyError("");
+    try {
+      if (onCopySummary) { if (!await onCopySummary()) throw new Error("Clipboard unavailable"); }
+      else { if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable"); await navigator.clipboard.writeText(text); }
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 5000);
+    } catch { setCopied(false); setCopyError("Copy unavailable. Use Print ZIP to keep this sourced report."); }
   }
 
   return (
     <aside className="insight-panel">
+      {copyError && <p role="status">{copyError}</p>}
       <div className="panel-title">
         <RadioTower size={20} />
         <div>
@@ -130,6 +135,7 @@ export default function InsightPanel({ compact = false, isExportingImage = false
       </div>
 
       <SidebarWidget icon={Sparkles} title="Similar ZIP Finder" badge="Beta" open={isWidgetOpen("similar")} onToggle={() => toggleWidget("similar")}>
+        <p className="provenance-note">Static, illustrative reference ZIPs; their statistics have not been fetched or verified.</p>
         <div className="sidebar-similar-list">
           {similarAreas.map((area) => (
             <a href="#similar-areas" key={area.zip} title={`Beta match: ${area.why}`}>
@@ -297,7 +303,7 @@ function SidebarWidget({
 function InsightChips({ items, tone = "opportunity" }: { items: string[]; tone?: "opportunity" | "risk" }) {
   return (
     <div className={`insight-chip-stack ${tone}`}>
-      {items.map((item) => <button key={item} type="button" title="Click interaction preview">{item}</button>)}
+      {items.map((item) => <span className="insight-chip-label" key={item}>{item}</span>)}
     </div>
   );
 }

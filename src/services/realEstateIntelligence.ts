@@ -101,8 +101,10 @@ export type RealEstateIntelligence = {
   dataCoverageNote: string;
 };
 
-const zipCache = new Map<string, RealEstateIntelligence>();
-const transactionCache = new Map<string, PropertyTransaction[]>();
+// Reuse calculations only while their source snapshot is the same object.
+// A refreshed profile for the same ZIP must not reuse old values or histories.
+const zipCache = new WeakMap<DemographicProfile, RealEstateIntelligence>();
+const transactionCache = new WeakMap<ComparableProperty, PropertyTransaction[]>();
 
 const institutionalOwners = [
   {
@@ -158,7 +160,7 @@ const institutionalOwners = [
 ];
 
 export function getRealEstateIntelligence(profile: DemographicProfile): RealEstateIntelligence {
-  const cached = zipCache.get(profile.zip);
+  const cached = zipCache.get(profile);
   if (cached) return cached;
 
   const rng = createRng(profile.zip);
@@ -220,18 +222,18 @@ export function getRealEstateIntelligence(profile: DemographicProfile): RealEsta
     dataCoverageNote: "ZIP-level housing anchors come from ACS 2024 ZCTA data. Comparable rows, owner profiles, taxes, assessments, and transfer timelines are modeled scenarios for product exploration, not verified parcel records. County assessor, county tax, recorder/deed, ATTOM, Zillow, Realtor.com, Redfin, FHFA, and parcel feeds can replace these modeled records as live adapters are added.",
   };
 
-  zipCache.set(profile.zip, intelligence);
+  zipCache.set(profile, intelligence);
   return intelligence;
 }
 
 export async function fetchPropertyTransactions(property: ComparableProperty, zip: string): Promise<PropertyTransaction[]> {
-  const cached = transactionCache.get(property.id);
+  const cached = transactionCache.get(property);
   if (cached) return cached;
 
   await new Promise((resolve) => window.setTimeout(resolve, 260));
   const rng = createRng(`${zip}-${property.id}-transactions`);
   const transactions = buildTransactions(property, rng);
-  transactionCache.set(property.id, transactions);
+  transactionCache.set(property, transactions);
   return transactions;
 }
 
