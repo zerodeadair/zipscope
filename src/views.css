@@ -17,6 +17,33 @@
 #root [id] { scroll-margin-top: calc(84px + var(--scope-nav-top, 0px)); }
 .score-ring { align-content: center; gap: 8px; }
 .score-ring span { margin: 0; max-width: 100%; text-align: center; }
+#root .day-theme :where(p, span, li, td, small, em, dd, dt, .stat-detail, .tile-detail, .helper-text, .source-note) { color: #4d6479 !important; }
+#root .day-theme .slide-action { background: #edf5fa; color: #284f69 !important; padding: 10px 12px; border-radius: 8px; }
+#root .day-theme a { color: #21617c !important; }
+#root .day-theme .mock-banner { color: #4d6479 !important; }
+#root .stat-card { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  #root .stat-card, #root .stat-card-container { animation: none !important; transition: none !important; }
+}
+/* Keep keyboard bypass usable while the shared stylesheet is deploying. */
+.scope-skip { position: fixed; z-index: 2000; top: 4px; left: 4px; transform: translateY(-200%); min-height: 44px; padding: 12px; background: #fff5e1; color: #102b24; }
+.scope-skip:focus { transform: none; outline: 3px solid #247551; }
+@media (max-width:599px) {
+  .scope-nav .scope-nav__links a[href$="/apps/headlines/"] { flex: 1.18; }
+  .scope-nav .scope-nav__links a[href$="/apps/lottery/"] { flex: 1.35; overflow-wrap: normal; }
+}
+.storage-notice { padding: 12px; border: 1px solid currentColor; border-radius: 8px; }
+#root .app-shell :is(input, select, textarea) { max-width: 100%; min-width: 0; }
+#root .mobile-section-nav summary { min-height: 44px; }
+#root .chart-values { overflow-wrap: anywhere; }
+#root .chart-values > summary { min-height: 44px; cursor: pointer; padding: 12px 0; }
+#root .chart-values dl > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+#root .chart-values dd { margin: 0; font-weight: 600; }
+.insight-chip-label { display: block; padding: 8px 10px; border: 1px solid var(--z-line-soft); border-radius: 8px; font-size: .85rem; }
+.slide-action { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; }
+#root .toolbar-menu:not([open]) > :not(summary) { display: none !important; }
+#root .toolbar-menu > :not(summary) { position: static; width: min(260px, 100%); max-width: 100%; margin-top: 8px; }
+#root .toolbar-menu > div { flex-wrap: wrap; }
 .insight-source-note { padding: 0 4px; }
 
 .zip-view-bar {
@@ -102,11 +129,11 @@
   .zip-view-modern .insight-panel { position: static; max-height: none; overflow: visible; }
 }
 @media (max-width: 760px) {
-  /* Clip overflow without making an ancestor into a separate scroll container. */
-  html, body, #root .app-shell, #root .app-shell > main { overflow: clip; }
+  html, body, #root .app-shell, #root .app-shell > main { overflow: visible; }
 }
 @media (max-width: 599px) {
-  .zip-view-bar { margin: -4px 0 10px; padding: 6px 0; flex-wrap: nowrap; }
+  #root .app-shell :is(input, select, textarea) { font-size: 16px; }
+  .zip-view-bar { margin: -4px 0 10px; padding: max(6px, env(safe-area-inset-top, 0px)) 0 6px; flex-wrap: nowrap; }
   .zip-view-bar small { display: none; }
   #root .zip-view-toggle button { min-width: 84px; padding: 8px 12px; }
   #root .zip-view-modern > main { padding: 12px 12px 140px; }

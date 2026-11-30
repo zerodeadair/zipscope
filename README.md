@@ -7,10 +7,12 @@ Tagline: Demographics. Market Signals. Civic Intelligence. One ZIP at a time.
 ## Run Locally
 
 ```bash
-cd zipscope-sports-intel
+cd path/to/your/zipscope-checkout
 npm install
-npm run dev
+npm run dev -- --host 127.0.0.1 --port 5174 --strictPort
 ```
+
+In the Scope ecosystem workspace, double-click **Start Scope.cmd** in Golf Scope to start all apps together. Open <http://127.0.0.1:5173/local/> for apps and HTML test reports. The ZipScope checkout is under Golf Scope's `artifacts/zipscope` directory. Browser tests use a separate server on port5176 and generate `artifacts/test-report/index.html`; they do not stop your regular port5174 app. Install browsers once with `npx playwright install chromium webkit firefox`.
 
 ## Property Database Backend
 

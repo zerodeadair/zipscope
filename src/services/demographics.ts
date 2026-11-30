@@ -1,7 +1,7 @@
 import type { CensusDemographics, DemographicErrorCode, DemographicProfile, DemographicsResult } from "../types/demographics";
 import { isValidZip } from "../utils/zipValidation";
 import { buildSourceLinks, buildSourceStack } from "./sourceStack";
-import { lookupZipPlace } from "./zipLookup";
+import { lookupZipPlace, getSeedPlace } from "./zipLookup";
 
 export async function getDemographics(zip: string): Promise<DemographicsResult> {
   const cleanZip = zip.trim();
@@ -9,15 +9,21 @@ export async function getDemographics(zip: string): Promise<DemographicsResult> 
     return toError("invalid_zip", cleanZip, null, ["ZIP validator"]);
   }
 
-  const place = await lookupZipPlace(cleanZip);
-  const providersUsed = place ? [place.source] : [];
+  let place = getSeedPlace(cleanZip);
+  let providersUsed = place ? [place.source] : [];
 
   try {
-    const response = await fetch(`/api/demographics?zip=${encodeURIComponent(cleanZip)}`);
+    const [resolvedPlace, response] = await Promise.all([
+      lookupZipPlace(cleanZip),
+      fetch(`/api/demographics?zip=${encodeURIComponent(cleanZip)}`, {signal: AbortSignal.timeout(15_000)}),
+    ]);
+    place = resolvedPlace;
+    providersUsed = place ? [place.source] : [];
     const payload = await response.json().catch(() => null);
 
     if (!response.ok || !payload?.ok) {
-      const code = (payload?.code ?? "census_api_failure") as DemographicErrorCode;
+      const codes = ["invalid_zip", "missing_api_key", "no_zcta_data", "census_api_failure", "network_failure"];
+      const code = (codes.includes(payload?.code) ? payload.code : "census_api_failure") as DemographicErrorCode;
       const error = toError(code, cleanZip, place, providersUsed);
       return {
         ...error,

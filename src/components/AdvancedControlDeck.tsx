@@ -9,9 +9,9 @@ export default function AdvancedControlDeck({ profile, zip, loading }: { profile
     <section className="intel-toolbar" aria-label="Advanced intelligence configuration">
       <div className="toolbar-chip primary"><Sparkles size={15} /> ZIP {activeZip}</div>
       <div className="toolbar-chip">{loading ? "Syncing" : place}</div>
-      <div className="toolbar-chip"><Gauge size={15} /> {loading ? "Pulling sources" : "Layers synchronized"}</div>
+      <div className="toolbar-chip"><Gauge size={15} /> {loading ? "Pulling sources" : profile ? "Profile loaded" : "Profile unavailable"}</div>
       <details className="toolbar-menu">
-        <summary><Layers size={15} /> Controls</summary>
+        <summary><Layers size={15} /> Data layers</summary>
         <div>
           <span>Census</span>
           <span>ACS 2024</span>

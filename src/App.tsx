@@ -1,5 +1,5 @@
 import { BarChart3, BrainCircuit, DatabaseZap, Download, FileText, GitCompareArrows, Home, LineChart, Moon, Orbit, Pin, Printer, RefreshCw, ScanSearch, Shield, Sun } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AdvancedControlDeck from "./components/AdvancedControlDeck";
 import AdvancedMarketTiles from "./components/AdvancedMarketTiles";
 import AIToolsPanel from "./components/AIToolsPanel";
@@ -26,8 +26,12 @@ import type { DemographicProfile, DemographicsResult } from "./types/demographic
 import { downloadPngResult, generateFullAppPng, type PngExportResult } from "./utils/exportReportImage";
 import { printElementReport } from "./utils/printReport";
 import { isValidZip } from "./utils/zipValidation";
+import { readStored, readText, writeStored } from "./utils/browserStorage";
 
 export default function App() {
+  const requestVersion = useRef(0);
+  const toastTimer = useRef<ReturnType<typeof setTimeout>>();
+  const [storageUnavailable, setStorageUnavailable] = useState(false);
   const [view, setView] = useState<"modern" | "classic">(() => {
     try { return localStorage.getItem("zipscope-view-v1") === "modern" ? "modern" : "classic"; }
     catch { return "classic"; }
@@ -45,16 +49,15 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [pinnedTileIds, setPinnedTileIds] = useState<string[]>(() => {
-    const stored = localStorage.getItem("zipscope-pinned-tiles");
-    return stored ? JSON.parse(stored) as string[] : ["home-value", "owner-occupied", "population", "median-income", "home-income", "growth-opportunity"];
+    return readStored("zipscope-pinned-tiles", ["home-value", "owner-occupied", "population", "median-income", "home-income", "growth-opportunity"], (value): value is string[] => Array.isArray(value) && value.every(item => typeof item === "string"));
   });
   const [toast, setToast] = useState("");
   const [exportingImage, setExportingImage] = useState(false);
   const [exportedImage, setExportedImage] = useState<PngExportResult | null>(null);
   const [hasAutoFocusedDemographics, setHasAutoFocusedDemographics] = useState(false);
   const [isDark, setIsDark] = useState(() => {
-    const explicitTheme = localStorage.getItem("zipscope-theme-explicit") === "true";
-    return explicitTheme && localStorage.getItem("zipscope-theme") === "dark";
+    const explicitTheme = readText("zipscope-theme-explicit") === "true";
+    return explicitTheme && readText("zipscope-theme") === "dark";
   });
 
   useEffect(() => {
@@ -67,12 +70,14 @@ export default function App() {
   }, [isDark]);
 
   useEffect(() => {
-    try { localStorage.setItem("zipscope-view-v1", view); } catch { /* The view still works when storage is unavailable. */ }
+    if (!writeStored("zipscope-view-v1", view)) setStorageUnavailable(true);
   }, [view]);
 
   useEffect(() => {
-    localStorage.setItem("zipscope-pinned-tiles", JSON.stringify(pinnedTileIds));
+    if (!writeStored("zipscope-pinned-tiles", JSON.stringify(pinnedTileIds))) setStorageUnavailable(true);
   }, [pinnedTileIds]);
+
+  useEffect(() => () => { clearTimeout(toastTimer.current); requestVersion.current++; }, []);
 
   useEffect(() => {
     if (
@@ -98,12 +103,14 @@ export default function App() {
     setError("");
     setDemographicError(null);
     setLoading(true);
+    const version = ++requestVersion.current;
     try {
       const [demographicsResult, sportsResult, oddsResult] = await Promise.all([
         getDemographics(nextZip),
         fetchSportsEvents(),
         fetchOdds(),
       ]);
+      if (version !== requestVersion.current) return;
       setZip(nextZip);
       setSourceTrace({
         demographics: demographicsResult.ok ? demographicsResult.profile.sourceName : "Census ACS 2024 ZCTA profile",
@@ -120,20 +127,20 @@ export default function App() {
       setEvents(sportsResult.events);
       setOdds(oddsResult.odds);
     } catch {
+      if (version !== requestVersion.current) return;
       setProfile(null);
       setError("ZipScope could not load this profile. Census data was not replaced with mock demographic values.");
     } finally {
-      setLoading(false);
+      if (version === requestVersion.current) setLoading(false);
     }
   }
 
   function toggleTheme() {
-    setIsDark((current) => {
-      const next = !current;
-      localStorage.setItem("zipscope-theme-explicit", "true");
-      localStorage.setItem("zipscope-theme", next ? "dark" : "light");
-      return next;
-    });
+    const next = !isDark;
+    setIsDark(next);
+    const explicit = writeStored("zipscope-theme-explicit", "true");
+    const saved = writeStored("zipscope-theme", next ? "dark" : "light");
+    if (!explicit || !saved) setStorageUnavailable(true);
   }
 
   function printZipReport() {
@@ -159,8 +166,9 @@ export default function App() {
   }
 
   function notify(message: string) {
+    clearTimeout(toastTimer.current);
     setToast(message);
-    window.setTimeout(() => setToast(""), 1800);
+    toastTimer.current = setTimeout(() => setToast(""), 5000);
   }
 
   function updatePinnedTiles(nextIds: string[]) {
@@ -172,15 +180,28 @@ export default function App() {
     updatePinnedTiles(Array.from(new Set([...pinnedTileIds, ...recommendedTileIds])));
   }
 
-  function copyZipSummary() {
-    if (!profile) return;
+  async function copyZipSummary() {
+    if (!profile) return false;
     const summary = `ZIP ${profile.zip} ${profile.displayName}: ${profile.population.toLocaleString()} residents, ${profile.medianHouseholdIncome ? `$${profile.medianHouseholdIncome.toLocaleString()}` : "income unavailable"} median household income, ${profile.medianHomeValue ? `$${profile.medianHomeValue.toLocaleString()}` : "home value unavailable"} median home value, source ${profile.sourceName}.`;
-    void navigator.clipboard?.writeText(summary);
-    notify("ZIP summary copied");
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(summary);
+      notify("ZIP summary copied");
+      return true;
+    } catch { notify("Copy is unavailable in this browser. Use Print ZIP to keep the sourced report."); return false; }
   }
 
   function scrollToSearch() {
-    document.getElementById("search")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("search")?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? "instant" : "smooth", block: "start" });
+    document.querySelector<HTMLInputElement>('.zip-console input')?.focus({preventScroll:true});
+  }
+
+  function openFeatures() {
+    const menu = document.getElementById('zip-features') as HTMLDetailsElement | null;
+    if (!menu) return;
+    menu.open = true;
+    menu.scrollIntoView({block:'start'});
+    menu.querySelector('summary')?.focus({preventScroll:true});
   }
 
   const sectionNavigation = (
@@ -210,7 +231,7 @@ export default function App() {
         <div className="logo-orb"><Orbit size={24} /></div>
         {sectionNavigation}
       </aside>
-      <main>
+      <main id="zip-main" tabIndex={-1}>
         <div className="zip-view-bar">
           <span>ZipScope <small>{view === "modern" ? "Focused overview" : "Full dashboard"}</small></span>
           <div className="zip-view-toggle" role="group" aria-label="ZipScope view">
@@ -235,10 +256,11 @@ export default function App() {
             weatherPlace={profile?.place ?? demographicError?.place ?? null}
           />
         </div>
-        <details className="mobile-section-nav">
-          <summary>Dashboard sections</summary>
+        <details className="mobile-section-nav" id="zip-features">
+          <summary>Features & dashboard sections</summary>
           {sectionNavigation}
         </details>
+        {storageUnavailable && <p className="storage-notice" role="status">Browser storage is unavailable. Your changes work for this visit, but may not be remembered.</p>}
         <div className="compact-command-strip"><AdvancedControlDeck profile={profile} zip={zip} loading={loading} /></div>
         {error && <ErrorState message={error} />}
         {loading && <LoadingState message="Pulling Census profile..." />}
@@ -316,7 +338,7 @@ export default function App() {
         )}
         <div className="mobile-action-bar" aria-label="Mobile ZIP actions">
           <button type="button" onClick={scrollToSearch}><ScanSearch size={17} /> Search</button>
-          <button type="button" onClick={pinRecommendedTiles} disabled={!profile}><Pin size={17} /> Pin</button>
+          <button type="button" onClick={openFeatures} aria-controls="zip-features"><Pin size={17} /> Features</button>
           <button type="button" onClick={() => void runSearch(zip)} disabled={loading}><RefreshCw size={17} /> Refresh</button>
           <button type="button" onClick={exportZipReportImage} disabled={!profile || loading || exportingImage}><Download size={17} /> {exportingImage ? "Exporting" : "Export"}</button>
         </div>

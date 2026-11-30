@@ -46,6 +46,7 @@ export default function ZipInfographicBeta({ isExportingImage = false, onExportR
 
   return (
     <section className="zip-infographic-section" id="infographic" aria-label="ZIP Code Infographic Beta">
+      <p className="provenance-note">Similar ZIP suggestions use a static illustrative reference set, not retrieved comparison profiles.</p>
       <div className="zip-infographic-heading">
         <div>
           <span className="beta-chip"><FileImage size={14} /> ZIP Code Infographic Beta</span>
@@ -147,7 +148,7 @@ function buildInfographicSvg(
   <text x="108" y="1072" fill="#2f86a7" font-size="26" font-weight="760">Top Insight Summary</text>
   ${insightLines}
   <rect x="80" y="1272" width="1240" height="230" rx="22" fill="#f7f2ff" stroke="#ddd6fe"/>
-  <text x="108" y="1316" fill="#6d28d9" font-size="26" font-weight="950">Similar Areas Beta Preview</text>
+  <text x="108" y="1316" fill="#6d28d9" font-size="26" font-weight="950">Illustrative reference ZIPs (not verified)</text>
   ${similarLines}
   <rect x="80" y="1536" width="1240" height="132" rx="22" fill="#ffffff" stroke="#c7e9f6"/>
   <text x="108" y="1574" fill="#2f86a7" font-size="24" font-weight="760">Source and retrieval date</text>

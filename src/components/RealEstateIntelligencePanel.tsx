@@ -140,7 +140,7 @@ export default function RealEstateIntelligencePanel({ profile }: { profile: Demo
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie data={intelligence.ownershipDistribution.filter((entry) => !["Institutional", "Known PE"].includes(entry.label))} dataKey="count" nameKey="label" innerRadius={42} outerRadius={76} paddingAngle={2}>
-                {intelligence.ownershipDistribution.map((_, index) => <Cell key={index} fill={chartColors[index % chartColors.length]} />)}
+                {intelligence.ownershipDistribution.filter(entry => !["Institutional", "Known PE"].includes(entry.label)).map((entry, index) => <Cell key={index} role="img" aria-label={`${entry.label}: ${entry.count}`} fill={chartColors[index % chartColors.length]} />)}
               </Pie>
               <Tooltip formatter={(value, name) => [`${value} properties`, name]} contentStyle={tooltipStyle} />
             </PieChart>

@@ -1,0 +1,4 @@
+.stat-card-container { position: relative; min-width: 0; }
+.stat-card-container > .stat-card { width: 100%; height: 100%; }
+.stat-card-container > .stat-pin { z-index: 1; opacity: 1; min-height: 44px; min-width: 52px; top: 8px; right: 8px; bottom: auto; cursor: pointer; }
+.stat-card-container > .stat-pin:focus-visible { outline: 3px solid #277661; outline-offset: 2px; }

@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
+import {execFileSync} from 'node:child_process';
 
 const censusFields = [
   "NAME",
@@ -31,6 +32,11 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       react(),
+      {name:'scope-local-navigation',apply:'serve',transformIndexHtml(){return process.env.SCOPE_LOCAL_APPS==='true'?[{tag:'script',attrs:{type:'module',src:'http://127.0.0.1:5173/local/navigation.js'},injectTo:'head'}]:[];}},
+      {name:'scope-release-metadata',apply:'build',generateBundle(){
+        const commit=process.env.VERCEL_GIT_COMMIT_SHA||execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+        this.emitFile({type:'asset',fileName:'release.json',source:JSON.stringify({commit,branch:process.env.VERCEL_GIT_COMMIT_REF||execFileSync('git',['branch','--show-current'],{encoding:'utf8'}).trim(),environment:process.env.VERCEL_ENV||'local',deploymentUrl:process.env.VERCEL_URL?`https://${process.env.VERCEL_URL}`:null,builtAt:new Date().toISOString()})});
+      }},
       {
         name: "zipscope-demographics-api",
         configureServer(server) {

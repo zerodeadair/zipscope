@@ -31,11 +31,11 @@ export default function SmartInfoCarousel({ profile }: { profile: DemographicPro
           <Icon size={18} />
           <span>{slide.prompt}</span>
         </div>
-        <button className="slide-action" type="button">
+        <a className="slide-action" href="#ai-scanner">
           <BrainCircuit size={17} />
-          Analyze insight
+          Open insight scanner
           <ArrowUpRight size={15} />
-        </button>
+        </a>
         <div className="slide-dots" aria-label="Carousel pagination">
           {slides.map((item, index) => (
             <button

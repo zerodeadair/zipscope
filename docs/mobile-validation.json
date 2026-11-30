@@ -1,0 +1,190 @@
+{
+  "method": "Latest result for each distinct repository/browser/test title; earlier failures and corrective reruns are retained in ignored raw reports.",
+  "total": 21,
+  "passed": 21,
+  "failed": [],
+  "viewports": [
+    320,
+    360,
+    375,
+    390,
+    393,
+    412,
+    430,
+    440,
+    480,
+    600,
+    768,
+    820,
+    1024,
+    1280,
+    1440,
+    1920
+  ],
+  "tests": [
+    {
+      "repo": "zip",
+      "browser": "chromium",
+      "title": "both interfaces fit every requested width and retain search state on rotation",
+      "status": "passed"
+    },
+    {
+      "repo": "zip",
+      "browser": "webkit",
+      "title": "both interfaces fit every requested width and retain search state on rotation",
+      "status": "passed"
+    },
+    {
+      "repo": "zip",
+      "browser": "firefox",
+      "title": "both interfaces fit every requested width and retain search state on rotation",
+      "status": "passed"
+    },
+    {
+      "repo": "zip",
+      "browser": "chromium",
+      "title": "features reach every dashboard section, Sources and chart data",
+      "status": "passed"
+    },
+    {
+      "repo": "zip",
+      "browser": "webkit",
+      "title": "features reach every dashboard section, Sources and chart data",
+      "status": "passed"
+    },
+    {
+      "repo": "zip",
+      "browser": "firefox",
+      "title": "features reach every dashboard section, Sources and chart data",
+      "status": "passed"
+    },
+    {
+      "repo": "zip",
+      "browser": "chromium",
+      "title": "corrupted preferences and blocked storage do not crash either interface",
+      "status": "passed"
+    },
+    {
+      "repo": "zip",
+      "browser": "webkit",
+      "title": "corrupted preferences and blocked storage do not crash either interface",
+      "status": "passed"
+    },
+    {
+      "repo": "zip",
+      "browser": "firefox",
+      "title": "corrupted preferences and blocked storage do not crash either interface",
+      "status": "passed"
+    },
+    {
+      "repo": "zip",
+      "browser": "chromium",
+      "title": "ZIP search, pins, active view and theme persist after reload",
+      "status": "passed"
+    },
+    {
+      "repo": "zip",
+      "browser": "webkit",
+      "title": "ZIP search, pins, active view and theme persist after reload",
+      "status": "passed"
+    },
+    {
+      "repo": "zip",
+      "browser": "firefox",
+      "title": "ZIP search, pins, active view and theme persist after reload",
+      "status": "passed"
+    },
+    {
+      "repo": "zip",
+      "browser": "chromium",
+      "title": "clipboard rejection is reported without a copied success message",
+      "status": "passed"
+    },
+    {
+      "repo": "zip",
+      "browser": "webkit",
+      "title": "clipboard rejection is reported without a copied success message",
+      "status": "passed"
+    },
+    {
+      "repo": "zip",
+      "browser": "firefox",
+      "title": "clipboard rejection is reported without a copied success message",
+      "status": "passed"
+    },
+    {
+      "repo": "zip",
+      "browser": "chromium",
+      "title": "failed Census response has a clear alert and working return navigation",
+      "status": "passed"
+    },
+    {
+      "repo": "zip",
+      "browser": "webkit",
+      "title": "failed Census response has a clear alert and working return navigation",
+      "status": "passed"
+    },
+    {
+      "repo": "zip",
+      "browser": "firefox",
+      "title": "failed Census response has a clear alert and working return navigation",
+      "status": "passed"
+    },
+    {
+      "repo": "zip",
+      "browser": "chromium",
+      "title": "both presentations have no critical or serious automated accessibility findings",
+      "status": "passed"
+    },
+    {
+      "repo": "zip",
+      "browser": "webkit",
+      "title": "both presentations have no critical or serious automated accessibility findings",
+      "status": "passed"
+    },
+    {
+      "repo": "zip",
+      "browser": "firefox",
+      "title": "both presentations have no critical or serious automated accessibility findings",
+      "status": "passed"
+    }
+  ],
+  "audits": [
+    {
+      "browser": "chromium",
+      "title": "both presentations have no critical or serious automated accessibility findings",
+      "view": "accessibility-Modern",
+      "violations": []
+    },
+    {
+      "browser": "chromium",
+      "title": "both presentations have no critical or serious automated accessibility findings",
+      "view": "accessibility-Classic",
+      "violations": []
+    },
+    {
+      "browser": "webkit",
+      "title": "both presentations have no critical or serious automated accessibility findings",
+      "view": "accessibility-Modern",
+      "violations": []
+    },
+    {
+      "browser": "webkit",
+      "title": "both presentations have no critical or serious automated accessibility findings",
+      "view": "accessibility-Classic",
+      "violations": []
+    },
+    {
+      "browser": "firefox",
+      "title": "both presentations have no critical or serious automated accessibility findings",
+      "view": "accessibility-Modern",
+      "violations": []
+    },
+    {
+      "browser": "firefox",
+      "title": "both presentations have no critical or serious automated accessibility findings",
+      "view": "accessibility-Classic",
+      "violations": []
+    }
+  ]
+}

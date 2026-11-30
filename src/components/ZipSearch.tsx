@@ -34,6 +34,9 @@ export default function ZipSearch({ initialZip, onSubmit, isLoading, weatherPlac
           <input
             aria-label="ZIP code"
             inputMode="numeric"
+            autoComplete="postal-code"
+            pattern="[0-9]{5}"
+            required
             maxLength={5}
             placeholder="30301"
             value={zip}

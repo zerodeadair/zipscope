@@ -1,5 +1,7 @@
 # Dependencies
 node_modules/
+artifacts/
+audit-local.json
 
 # Production build output
 dist/
