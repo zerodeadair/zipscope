@@ -97,3 +97,9 @@ Implementation commit: `ae62eb19ce41a1bdd04470d66a0825a3b3a08a07`; [draft PR #1]
 - [ZipScope sports-intel preview](https://zipscope-sports-intel-git-codex-sc-8ccc09-zerodeadairs-projects.vercel.app/)
 
 Both `/release.json` requests returned 302 redirects to Vercel sign-in. Owner-authenticated preview smoke testing and production promotion remain **blocked**, not passed. The connected Vercel account lacks the owner's project/team access, and CLI sign-in has not completed. Protection was retained and no manual deployment substituted for the Git integration. Main remains at the recovery commit. Documentation-only follow-up commits do not alter the above tested implementation.
+
+## Local access follow-up — November 29
+
+The ecosystem's Windows launcher now starts ZipScope at `http://127.0.0.1:5174/` alongside the other Scope apps. When explicitly started by that launcher, a development-only navigation bridge keeps app switching local and makes the Scope logo return to the local apps/report page. The production build receives no bridge script. See README for the launcher instructions.
+
+Playwright now uses an isolated strict test port 5176 and generates a real HTML report at `artifacts/test-report`, linked from `http://127.0.0.1:5173/local/`. The follow-up production build and all **7 Chromium browser cases passed**. A separate browser smoke check verified Zip's local page, local navigation and report access. The prior 21-case three-engine mobile record remains evidence for the earlier implementation; this tooling follow-up is not a new full three-engine run. The existing bundle-size warning remains unchanged. Owner-authenticated preview validation and production promotion are still gated as described above.
